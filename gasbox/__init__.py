@@ -2,7 +2,7 @@
 
 __version__ = "0.1.0"
 
-from gasbox.state import ParticleState
+from gasbox.particles import ParticleState
 from gasbox.simulation import Simulation
 from gasbox.config import load_config
 
