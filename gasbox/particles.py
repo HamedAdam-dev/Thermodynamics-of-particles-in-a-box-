@@ -37,7 +37,7 @@ class ParticleState:
 
     def speeds(self):
         return np.linalg.norm(self.velocity, axis=1)
-
+    
     def temperature(self):
         if self.n < 2:
             raise ValueError("temperature needs at least 2 particles")
@@ -50,3 +50,4 @@ class ParticleState:
                              self.mass.copy(),
                              self.radius.copy(),
                              self.species.copy())
+    
