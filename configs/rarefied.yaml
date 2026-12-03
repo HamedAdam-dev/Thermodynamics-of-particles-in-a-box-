@@ -1,0 +1,15 @@
+base: default.yaml
+run:
+  name: rarefied
+  t_end: 1.0e-3               # s, ~23 collision times (lambda/<v> = 2 cm / 454 m/s = 4.4e-5 s)
+  output: results/data/rarefied.npz
+gas:
+  pressure: 0.31              # Pa, chosen so the mean free path lambda = 2 cm = L/5
+particles:
+  collisions: true
+  collision_diameter: auto    # d * sqrt(W) = 0.37 nm * sqrt(8.2e12) = 1.06 mm
+integrator:
+  dt: 5.0e-8                  # s, fast pair closes ~0.1 mm = 0.1 d_sim per step
+diagnostics:
+  pressure_window: 1.0e-4     # s (~1100 hits per wall per window)
+  speed_histogram_times: [0, 4.4e-5, 2.2e-4, 1.0e-3]

@@ -1,0 +1,17 @@
+base: default.yaml
+run:
+  name: n2_stp_w1
+  t_end: 3.0e-9               # s, ~20 collision times (lambda/<v> = 62 nm / 454 m/s = 1.4e-10 s)
+  output: results/data/n2_stp_w1.npz
+box:
+  size: [7.22e-8, 7.22e-8, 7.22e-8]   # m, the cube that holds 10^4 N2 molecules at STP
+particles:
+  weight: 1                   # each simulated particle is one real molecule
+  collisions: true
+  collision_diameter: 3.7e-10 # m, real N2 diameter
+integrator:
+  dt: 1.0e-14                 # s, a fast pair (~2000 m/s) closes ~0.05 d per step
+  method: event_driven        # strongly recommended: 3e5 fixed steps is slow in Python
+diagnostics:
+  pressure_window: 3.0e-10    # s (~5000 hits per wall per window)
+  speed_histogram_times: [0, 1.0e-10, 5.0e-10, 3.0e-9]

@@ -1,0 +1,13 @@
+# sweeps/z_vs_temperature.yaml
+base: ../rarefied.yaml
+sweep:
+  parameter: gas.temperature
+  values: [100, 200, 273.15, 400, 600, 800, 1000]   # K
+  repeats: 5                    # independent seeds per point, gives error bars
+fixed:                          # applied to every point
+  gas: {pressure: null, number_density: 8.22e19}   # hold n fixed, otherwise n changes with T
+  integrator: {dt: auto}        # hotter gas is faster, so dt must shrink
+  run: {t_end: auto, t_end_collision_times: 20}
+measure: collision_rate         # z = (pair collisions x 2) / (n_sim x window)
+expect: "z = sqrt(2) n sigma <v>, so z proportional to sqrt(T)"
+output: results/data/z_vs_T.npz

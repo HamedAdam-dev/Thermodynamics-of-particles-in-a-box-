@@ -1,0 +1,13 @@
+# sweeps/z_vs_diameter.yaml
+base: ../rarefied.yaml
+sweep:
+  parameter: gas.diameter
+  values: [2.0e-10, 3.0e-10, 3.7e-10, 4.5e-10, 5.5e-10]   # m
+  repeats: 5
+fixed:
+  gas: {pressure: null, number_density: 8.22e19}
+  integrator: {dt: auto}
+  run: {t_end: auto, t_end_collision_times: 20}
+measure: collision_rate
+expect: "z proportional to d^2 (packing fraction stays below 2%, so no Enskog deviation)"
+output: results/data/z_vs_d.npz

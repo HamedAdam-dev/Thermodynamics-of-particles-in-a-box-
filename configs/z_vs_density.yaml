@@ -1,0 +1,13 @@
+# sweeps/z_vs_density.yaml
+base: ../rarefied.yaml
+sweep:
+  parameter: gas.number_density
+  values: [2.0e19, 4.0e19, 8.22e19, 1.6e20, 3.2e20, 6.4e20]   # m^-3
+  repeats: 5
+fixed:
+  gas: {pressure: null}
+  integrator: {dt: auto}        # d_sim grows as sqrt(n), so dt changes
+  run: {t_end: auto, t_end_collision_times: 20}
+measure: collision_rate
+expect: "z proportional to n; at the top two values z rises ~13% and ~44% above theory (Enskog)"
+output: results/data/z_vs_n.npz
