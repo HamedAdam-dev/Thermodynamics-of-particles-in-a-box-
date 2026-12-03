@@ -3,9 +3,10 @@ class Config():
         pass
 
     def load_config(path):
+        pass
 
     def resolve(cfg):
-
+        pass
+    
     def validate(cfg):
-
-        
+        pass
