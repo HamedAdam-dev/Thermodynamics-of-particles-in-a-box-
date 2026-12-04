@@ -5,7 +5,6 @@ from types import SimpleNamespace
 import yaml
 from gasbox.constants import K_B, get_species
 
-
 def _read(path):
     """Read a YAML file; if it has 'base:', load that first and overwrite it section by section."""
     path = pathlib.Path(path)
