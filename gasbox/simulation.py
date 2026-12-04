@@ -7,7 +7,6 @@ from gasbox.constants import K_B
 from gasbox.diagnostics import PressureMeter
 from gasbox.initialise import initialise
 
-
 class Simulation:
     """This class ties everything together."""
 

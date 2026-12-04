@@ -10,6 +10,7 @@ gas:
   temperature: 273.15         # K, sets the Maxwell–Boltzmann velocity spread sqrt(k_B T / m)
   pressure: 1.0e5             # Pa; give pressure OR number_density, the other is derived (P = n k_B T)
   number_density: null        # m^-3
+  velocity_init: maxwell_boltzmann   # maxwell_boltzmann | monoenergetic
 
 box:
   size: [0.1, 0.1, 0.1]       # m, side lengths Lx, Ly, Lz
@@ -21,6 +22,7 @@ particles:
   weight: auto                # W = N_real / n_sim (here 2.65e18)
   collisions: false           # steps 1-3: walls only; pressure is already correct without collisions
   collision_diameter: auto    # d * sqrt(W), gives each macroparticle the real collision rate
+
 
 integrator:
   method: time_step           # time_step | event_driven

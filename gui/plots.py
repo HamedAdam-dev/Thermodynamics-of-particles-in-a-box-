@@ -40,7 +40,6 @@ class PlotPanel(QtWidgets.QWidget):
         self.mb_curve = self.speed_plot.plot(
             pen=pg.mkPen("#ffb000", width=2), name="Maxwell–Boltzmann"
         )
-
         self.pressure_plot = pg.PlotWidget()
         self.pressure_plot.setLabel("bottom", "time", units="s")
         self.pressure_plot.setLabel("left", "pressure", units="Pa")

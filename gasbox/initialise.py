@@ -11,6 +11,7 @@ def place_positions(n, box, radius, rng, max_attempts=1000):
     for i in range(n):
         r = radius[i]
         if np.any(2 * r >= box):
+
             raise ValueError(f"Particle diameter {2*r:.3g} m does not fit in the box")
         for _ in range(max_attempts):
             trial = rng.uniform(r, box - r)
@@ -25,13 +26,12 @@ def place_positions(n, box, radius, rng, max_attempts=1000):
 
 def maxwell_boltzmann_velocities(n, mass, T, rng):
     """Draw n velocities from the Maxwell-Boltzmann distribution at temperature T.
-
     rng : NumPy random generator
     Returns an array of shape (n, 3), m/s.
+
     """
     sigma = np.sqrt(K_B * T / np.asarray(mass, dtype=float))
     return rng.normal(0.0, 1.0, size=(n, 3)) * np.reshape(sigma, (-1, 1))
-
 
 def monoenergetic_velocities(n, speed, rng):
     """n velocities with the same speed and uniformly random directions.

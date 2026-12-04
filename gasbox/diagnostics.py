@@ -1,6 +1,5 @@
 """Measurements taken while the simulation runs, and saving results to disk."""
 import pathlib
-
 import numpy as np
 
 class PressureMeter:
@@ -36,7 +35,6 @@ class PressureMeter:
         if k < 2:
             raise ValueError("need at least 2 finished windows for an error bar")
         return float(per_window.mean()), float(per_window.std(ddof=1) / np.sqrt(k))
-
 
 def speed_histogram(speeds, bins=40, v_max=None):
     """Counts of particles per speed bin. Returns (counts, edges, centres)."""
