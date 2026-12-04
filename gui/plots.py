@@ -6,21 +6,8 @@ import numpy as np
 import pyqtgraph as pg
 from PySide6 import QtWidgets
 
-from gasbox.constants import K_B
-
 _BINS = 40
 _PRESSURE_POINTS = 1800  # about 30 s at 60 frames per second
-
-def _theory_pdf():
-    """Use gasbox.theory.mb_speedpdf once that module is implemented."""
-    try:
-        from gasbox.theory import mb_speedpdf
-    except Exception:
-        return None
-    return mb_speedpdf
-
-
-_MB = _theory_pdf()
 
 
 class PlotPanel(QtWidgets.QWidget):
@@ -52,17 +39,16 @@ class PlotPanel(QtWidgets.QWidget):
         layout.addWidget(self.speed_plot)
         layout.addWidget(self.pressure_plot)
 
-    def update_speeds(self, speeds, temperature, mass):
+    def update_speeds(self, speeds, curve=None):
+        """Histogram `speeds`. `curve` is (speed, density) from gasbox.theory, or None."""
         speeds = np.asarray(speeds, dtype=float)
         if speeds.size == 0:
             return
 
-        if mass is not None and temperature > 0:
-            most_probable = np.sqrt(2.0 * K_B * temperature / mass)
-            vmax = 4.0 * most_probable
-        else:
-            vmax = float(speeds.max()) * 1.05
-        if vmax <= 0:
+        vmax = float(speeds.max()) * 1.05
+        if curve is not None:
+            vmax = max(vmax, float(np.max(curve[0])))
+        if vmax <= 0.0:
             vmax = 1.0
 
         counts, edges = np.histogram(speeds, bins=_BINS, range=(0.0, vmax))
@@ -70,13 +56,11 @@ class PlotPanel(QtWidgets.QWidget):
         width = float(edges[1] - edges[0])
         self.bars.setOpts(x=centres, height=counts, width=width * 0.92)
         self.speed_plot.setXRange(0.0, vmax, padding=0.02)
-
-        if mass is None or temperature <= 0:
+        if curve is None:
             self.mb_curve.setData([], [])
-            return
-        grid = np.linspace(0.0, vmax, 200)
-        pdf = mb_pdf(grid, temperature, mass)
-        self.mb_curve.setData(grid, pdf * speeds.size * width)
+        else:
+            grid, density = curve
+            self.mb_curve.setData(grid, np.asarray(density, dtype=float) * speeds.size * width)
 
     def add_pressure(self, time, pressure):
         if not np.isfinite(pressure):
