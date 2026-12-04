@@ -1,18 +1,18 @@
 """Main window. Run with: python gui/app.py
 
-The window does no physics of its own. It builds a config, calls Simulation.step,
-and reads state.position and state.speeds. A slider release builds a new config
-and a new Simulation. The Maxwell–Boltzmann curve is whatever gasbox.theory
-returns; this file does not evaluate it.
+The window does no physics of its own. It loads configs/default.yaml, calls
+Simulation.step, and reads state.position and state.speeds. A slider release
+changes temperature, particle number, or wall type on that config and makes
+a new Simulation. The Maxwell–Boltzmann curve is whatever gasbox.theory returns.
 """
 
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 import pyqtgraph as pg
 from PySide6 import QtCore, QtWidgets
@@ -21,36 +21,40 @@ from controls import Controls
 from plots import PlotPanel
 from view3d import ParticleView
 
-# One step of the default 10 cm box. Five of these per frame is a visible pace.
-DT = 1.0e-6
-BOX = (0.1, 0.1, 0.1)
-SPECIES = "N2"
+CONFIG_PATH = ROOT / "configs" / "default.yaml"
 STEPS_PER_FRAME = 5
 FRAME_MS = 16  # about 60 frames per second
 
 
-def make_config(temperature, n, walls):
-    """Attribute names match configs/*.yaml, so Simulation can read either."""
-    temperature = float(temperature)
-    return SimpleNamespace(
-        run=SimpleNamespace(name="gui", seed=1),
-        gas=SimpleNamespace(
-            species=SPECIES,
-            diameter=None,
-            temperature=temperature,
-            pressure=None,
-            number_density=None,
-        ),
-        box=SimpleNamespace(size=BOX, walls=walls, wall_temperature=temperature),
-        particles=SimpleNamespace(
-            n_sim=int(n),
-            weight=1,
-            collisions=False,
-            collision_diameter=None,
-        ),
-        integrator=SimpleNamespace(method="time_step", dt=DT),
-        diagnostics=SimpleNamespace(pressure_window=1.0e-3, sample_every=10),
-    )
+def field(obj, name):
+    if isinstance(obj, dict):
+        return obj[name]
+    return getattr(obj, name)
+
+
+def set_field(obj, name, value):
+    if isinstance(obj, dict):
+        obj[name] = value
+    else:
+        setattr(obj, name, value)
+
+
+def load_repo_config():
+    """The config that already lives in configs/default.yaml."""
+    from gasbox.config import load_config
+
+    cfg = load_config(str(CONFIG_PATH))
+    if cfg is None:
+        raise RuntimeError(f"load_config returned nothing for {CONFIG_PATH.name}")
+    return cfg
+
+
+def apply_sliders(cfg, temperature, n, walls):
+    """Keep every other setting from the loaded file."""
+    set_field(field(cfg, "gas"), "temperature", float(temperature))
+    set_field(field(cfg, "particles"), "n_sim", int(n))
+    set_field(field(cfg, "box"), "walls", walls)
+    return cfg
 
 
 def new_simulation(cfg):
@@ -81,7 +85,8 @@ def theory_curve(cfg, vmax):
     mb_speedpdf, get_species = _theory
     grid = np.linspace(0.0, vmax, 200)
     try:
-        density = mb_speedpdf(grid, cfg.gas.temperature, get_species(cfg.gas.species)["mass"])
+        gas = field(cfg, "gas")
+        density = mb_speedpdf(grid, field(gas, "temperature"), get_species(field(gas, "species"))["mass"])
     except Exception:
         return None
     if density is None:
@@ -98,7 +103,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setWindowTitle("Particles in a box")
         self.view = ParticleView()
         self.plots = PlotPanel()
-        self.controls = Controls()
+        self.controls = Controls(*_slider_start())
         self.sim = None
         self.cfg = None
         self.running = False
@@ -126,8 +131,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def rebuild(self):
         temperature, n, walls = self.controls.values()
-        cfg = make_config(temperature, n, walls)
         try:
+            cfg = apply_sliders(load_repo_config(), temperature, n, walls)
             self.sim = new_simulation(cfg)
         except Exception as exc:
             self.sim = None
@@ -170,16 +175,29 @@ class MainWindow(QtWidgets.QMainWindow):
     def redraw(self):
         state = self.sim.state
         speeds = state.speeds()
-        self.view.update_particles(state.position, speeds, self.cfg.box.size)
+        self.view.update_particles(state.position, speeds, field(field(self.cfg, "box"), "size"))
         vmax = float(np.max(speeds)) * 1.05 if np.size(speeds) else 0.0
         self.plots.update_speeds(speeds, theory_curve(self.cfg, vmax))
         # Pressure is whatever the simulation measured. This window does not compute it.
         pressure = getattr(self.sim, "pressure", None)
-        t = self.steps * self.cfg.integrator.dt
+        t = self.steps * float(field(field(self.cfg, "integrator"), "dt"))
         if pressure is not None:
             self.plots.add_pressure(t, float(pressure))
         if self.running:
             self.controls.set_status(f"running    t = {t:.3e} s")
+
+
+def _slider_start():
+    """Slider positions taken from configs/default.yaml, when it loads."""
+    try:
+        cfg = load_repo_config()
+        return (
+            field(field(cfg, "gas"), "temperature"),
+            field(field(cfg, "particles"), "n_sim"),
+            field(field(cfg, "box"), "walls"),
+        )
+    except Exception:
+        return 273, 500, "specular"
 
 
 def main():
