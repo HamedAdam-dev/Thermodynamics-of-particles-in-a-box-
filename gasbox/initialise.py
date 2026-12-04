@@ -2,8 +2,6 @@ import numpy as np
 from gasbox.particles import ParticleState
 from gasbox.constants import K_B, get_species
 
-
-
 def place_positions(n, box, radius, rng, max_attempts=1000):
     """Random non-overlapping positions for n spheres inside the box."""
     box = np.asarray(box, dtype=float)
@@ -49,7 +47,6 @@ def remove_drift(velocity, mass):
     mass = np.broadcast_to(np.asarray(mass, dtype=float), (len(velocity),))
     v_cm = np.sum(mass[:, None] * velocity, axis=0) / np.sum(mass)
     return velocity - v_cm
-
 
 def initialise(cfg, rng):
     """Build the starting ParticleState from the config."""

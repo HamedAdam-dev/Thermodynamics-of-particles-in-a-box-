@@ -1,4 +1,5 @@
-"""3D particles coloured by speed, inside a box outline.
+"""
+3D particles coloured by speed, inside a box outline.
 
 Positions are divided by the box width, so the box is 1 unit wide on screen
 whether it is 10 cm or 72 nm. At most DRAW_MAX particles are sent to the GPU.
@@ -11,7 +12,6 @@ DRAW_MAX = 5000
 
 _LUT = pg.colormap.get("viridis").getLookupTable(nPts=256, alpha=True)
 _LUT = np.ascontiguousarray(_LUT, dtype=np.float32) / 255.0
-
 
 class ParticleView(gl.GLViewWidget):
     def __init__(self):
@@ -54,14 +54,12 @@ class ParticleView(gl.GLViewWidget):
         pos = np.ascontiguousarray(pos, dtype=np.float32)
         self.scatter.setData(pos=pos, color=_speed_colors(speeds))
 
-
 def _speed_colors(speeds):
     peak = float(np.percentile(speeds, 98)) if speeds.size else 1.0
     if peak <= 0.0:
         peak = 1.0
     index = np.clip(speeds / peak * 255.0, 0, 255).astype(np.int32)
     return _LUT[index]
-
 
 def box_lines(size):
     """12 edges of the box, centred at the origin, with width scaled to 1."""

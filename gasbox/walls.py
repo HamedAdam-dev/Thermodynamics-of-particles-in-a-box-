@@ -17,11 +17,6 @@ def specular(state,box, weight=1.0):
         state.velocity[high,k] = -np.abs(state.velocity[high,k])
     return impulse
 
-
-
-
-
-
 def diffuse(state,box):
     """Thermal walls at temperature T_w. Returns momentum to each wall, shape (6,)."""
     pass

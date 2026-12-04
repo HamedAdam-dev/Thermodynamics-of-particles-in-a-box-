@@ -4,7 +4,6 @@ from PySide6 import QtCore, QtWidgets
 
 WALLS = ("specular", "diffuse", "periodic")
 
-
 class Controls(QtWidgets.QWidget):
     """T, N and wall controls. A released slider emits settings_changed."""
 
@@ -13,13 +12,11 @@ class Controls(QtWidgets.QWidget):
     pause_clicked = QtCore.Signal()
     reset_clicked = QtCore.Signal()
 
-    def __init__(self, temperature=273, number=500, wall="specular"):
+    def __init__(self):
         super().__init__()
-        number = int(number)
-        wall_index = WALLS.index(wall) if wall in WALLS else 0
-        self.temperature = _slider(20, 1500, int(round(float(temperature))))
-        self.number = _slider(10, max(10_000, number), number)
-        self.wall = _slider(0, len(WALLS) - 1, wall_index)
+        self.temperature = _slider(20, 1500, 273)
+        self.number = _slider(10, 10_000, 500)
+        self.wall = _slider(0, len(WALLS) - 1, 0)
         self.wall.setTickPosition(QtWidgets.QSlider.TickPosition.TicksBelow)
         self.wall.setTickInterval(1)
         self.wall.setPageStep(1)
@@ -81,13 +78,11 @@ class Controls(QtWidgets.QWidget):
         self.number_label.setText(f"{self.number.value()}")
         self.wall_label.setText(WALLS[self.wall.value()])
 
-
 def _slider(low, high, value):
     slider = QtWidgets.QSlider(QtCore.Qt.Orientation.Horizontal)
     slider.setRange(low, high)
     slider.setValue(value)
     return slider
-
 
 def _column(title, slider, value_label):
     header = QtWidgets.QHBoxLayout()
