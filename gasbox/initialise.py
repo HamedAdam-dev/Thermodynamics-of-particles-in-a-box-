@@ -53,7 +53,8 @@ def initialise(cfg, rng):
     n = cfg.particles.n_sim
     properties = get_species(cfg.gas.species)
     mass = np.full(n, properties["mass"])
-    radius = np.full(n, 0.5 * cfg.particles.collision_diameter)
+    d = cfg.particles.collision_diameter if cfg.particles.collisions else 0.0   # points if no collisions
+    radius = np.full(n, 0.5 * d)
     species = np.full(n, cfg.gas.species)
     position = place_positions(n, cfg.box.size, radius, rng)
 
