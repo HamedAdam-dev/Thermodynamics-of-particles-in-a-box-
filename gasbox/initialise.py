@@ -51,14 +51,20 @@ def remove_drift(velocity, mass):
     return velocity - v_cm
 
 
-def initialise(cfg,rng):
-    """"build the starting ParticleState from the config"""
-    n=cfg.particles.n_sim
-    properties=get_species(cfg.gas.species)
-    
-    species=get_species
+def initialise(cfg, rng):
+    """Build the starting ParticleState from the config."""
+    n = cfg.particles.n_sim
+    properties = get_species(cfg.gas.species)
+    mass = np.full(n, properties["mass"])
+    radius = np.full(n, 0.5 * cfg.particles.collision_diameter)
+    species = np.full(n, cfg.gas.species)
+    position = place_positions(n, cfg.box.size, radius, rng)
 
-    raidus =
-    return ParticleState(position, velocity,mass,radius,species)
+    if cfg.gas.velocity_init == "monoenergetic":
+        v_0 = np.sqrt(3 * K_B * cfg.gas.temperature / properties["mass"])
+        velocity = monoenergetic_velocities(n, v_0, rng)
+    else:
+        velocity = maxwell_boltzmann_velocities(n, mass, cfg.gas.temperature, rng)
+        velocity = remove_drift(velocity, mass)
 
-    
+    return ParticleState(position, velocity, mass, radius, species)

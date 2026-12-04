@@ -3,7 +3,6 @@
 Positions are divided by the box width, so the box is 1 unit wide on screen
 whether it is 10 cm or 72 nm. At most DRAW_MAX particles are sent to the GPU.
 """
-
 import numpy as np
 import pyqtgraph as pg
 import pyqtgraph.opengl as gl
